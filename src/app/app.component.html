@@ -1,0 +1,72 @@
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <button type="button" class="menu-btn" aria-label="Menú" (click)="toggleDrawer()">
+        <span class="material-icons">menu</span>
+      </button>
+      <a routerLink="/" class="brand-title">UTEQGram</a>
+    </div>
+
+    <nav class="desktop-nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Feed</a>
+      <a routerLink="/notifications" routerLinkActive="active">Notificaciones</a>
+      <a routerLink="/help" routerLinkActive="active">Ayuda</a>
+
+      @if (canInstall$ | async) {
+        <button type="button" class="btn btn-outline-light" (click)="installApp()">
+          <span class="material-icons">download</span>
+          Instalar App
+        </button>
+      }
+
+      <button type="button" class="btn btn-accent" (click)="enableNotifications()">
+        <span class="material-icons">notifications</span>
+        {{ (notifState$ | async)?.permission === 'granted' ? 'Notificaciones Activas' : 'Habilitar Notificaciones' }}
+      </button>
+    </nav>
+  </header>
+
+  @if (drawerOpen) {
+    <div class="drawer-backdrop" (click)="closeDrawer()">
+      <aside class="mobile-drawer" (click)="$event.stopPropagation()">
+        <div class="drawer-header">
+          <span>UTEQGram</span>
+          <button type="button" class="icon-btn" (click)="closeDrawer()">
+            <span class="material-icons">close</span>
+          </button>
+        </div>
+        <nav class="drawer-nav">
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeDrawer()">
+            <span class="material-icons">home</span> Feed
+          </a>
+          <a routerLink="/notifications" routerLinkActive="active" (click)="closeDrawer()">
+            <span class="material-icons">notifications</span> Notificaciones
+          </a>
+          <a routerLink="/help" routerLinkActive="active" (click)="closeDrawer()">
+            <span class="material-icons">help</span> Ayuda
+          </a>
+        </nav>
+        <div class="drawer-actions">
+          @if (canInstall$ | async) {
+            <button type="button" class="btn btn-primary" (click)="installApp()">
+              <span class="material-icons">download</span> Instalar App
+            </button>
+          }
+          <button type="button" class="btn btn-accent" (click)="enableNotifications()">
+            <span class="material-icons">notifications</span> Habilitar Notificaciones
+          </button>
+        </div>
+      </aside>
+    </div>
+  }
+
+  <main class="main-content">
+    <router-outlet />
+  </main>
+
+  @if (toast$ | async; as toastMessage) {
+    <div class="snackbar" role="status" aria-live="polite">
+      {{ toastMessage }}
+    </div>
+  }
+</div>

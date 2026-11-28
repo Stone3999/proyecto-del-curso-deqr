@@ -1,0 +1,245 @@
+\documentclass[12pt, letterpaper]{extarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish, es-tabla]{babel}
+\usepackage{geometry}
+\geometry{top=2cm, bottom=2cm, left=2cm, right=2cm}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+
+
+\definecolor{primary}{RGB}{0, 128, 128}
+\definecolor{codebg}{RGB}{248, 249, 250}
+\definecolor{codecomment}{RGB}{108, 117, 125}
+\definecolor{codekw}{RGB}{0, 92, 197}
+\definecolor{codestr}{RGB}{34, 134, 58}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    filecolor=primary,
+    urlcolor=primary,
+}
+
+\lstdefinestyle{csharpstyle}{
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codecomment}\itshape,
+    keywordstyle=\color{codekw}\bfseries,
+    stringstyle=\color{codestr},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    morekeywords={export,const,interface,async,await,function,return,if,else,import,from,class,true,false,null,try,catch}
+}
+
+\lstset{style=csharpstyle}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{1.0cm}
+
+    \includegraphics[width=0.5\textwidth]{images/logo.png}\\ % Logo UTEQ
+
+    \vspace{0.8cm}
+    {\Huge \bfseries Caso de Estudio: Aplicación Web \par}
+    \vspace{0.2cm}
+    {\Huge \bfseries Progresiva UTEQGram \par}
+    \vspace{0.4cm}
+    {\Large Migración a Angular, Firebase, Cámara, Notificaciones y Soporte Offline \par}
+    \vspace{0.2cm}
+    {\large \textbf{Aplicaciones Web Progresivas} \par}
+    \vspace{1.5cm}
+
+    {\Large \textbf{Docente:} José Alberto Delgadillo Gutierrez} \\
+    \vspace{0.3cm}
+    {\Large \textbf{Alumno:} David Eduardo Quiroz Rivera} \\
+    \vspace{0.3cm}
+    {\Large \textbf{Matrícula:} 2023371160} \\
+    \vspace{0.3cm}
+    {\Large \textbf{Programa:} Ingeniería en Desarrollo y Gestión de Software} \\
+    \vspace{0.3cm}
+    {\Large \textbf{Universidad:} Universidad Tecnológica de Querétaro (UTEQ)} \\
+    \vspace{0.3cm}
+    {\Large \textbf{Fecha:} 27 de noviembre de 2026} \\
+
+    \vfill
+\end{titlepage}
+
+\newpage
+
+\section{Introducción y caso de estudio}
+El presente documento describe el diseño, migración, configuración y validación de \textbf{UTEQGram}, una Aplicación Web Progresiva (PWA) desarrollada como caso de estudio para compartir momentos fotográficos y ubicación dentro de una comunidad universitaria. En campus y zonas de práctica de campo la conectividad móvil suele ser intermitente; por ello, el problema a resolver consiste en permitir que los usuarios consulten publicaciones recientes, capturen fotografías directamente con la cámara del dispositivo, adjunten su ubicación geográfica y reciban notificaciones, manteniendo la operatividad incluso sin acceso a internet.
+
+Originalmente el prototipo estaba construido con HTML, Material Design Lite y JavaScript tradicional en la carpeta \texttt{public/}. Para cumplir con los requisitos funcionales y de arquitectura solicitados, la aplicación se migró completamente a \textbf{Angular 19} con renderizado del lado del cliente (\textit{Client-Side Rendering}), integración con \textbf{Firebase} (Realtime Database, Storage y Cloud Messaging), almacenamiento local en \textbf{IndexedDB} y sincronización en segundo plano mediante Service Workers.
+
+\section{Vínculos de publicación y repositorio}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Aplicación web publicada (Vercel):} \url{https://proyecto-del-curso-deqr.vercel.app/}
+    \item \textbf{Repositorio de código fuente (GitHub):} \url{https://github.com/Stone3999/proyecto-del-curso-deqr}
+    \item \textbf{Base de datos remota (Firebase Realtime Database):} \url{https://uteq-test-aefde-default-rtdb.firebaseio.com/}
+\end{itemize}
+
+\section{Justificación de plataformas y herramientas utilizadas}
+Cada tecnología seleccionada responde a un requerimiento específico de la PWA: modularidad en cliente, persistencia híbrida (local/remota/offline), acceso a hardware del dispositivo, mensajería push y despliegue continuo.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{9.4cm}}
+    \toprule
+    \textbf{Herramienta / Plataforma} & \textbf{Categoría} & \textbf{Justificación técnica en el caso de estudio} \\
+    \midrule
+    \endhead
+    Angular 19 (Standalone + Router) & Framework Frontend (DE) &
+    Estructura la aplicación en componentes independientes (\texttt{HomeComponent}, \texttt{NotificationsComponent}, \texttt{HelpComponent}) y servicios inyectables tipados con TypeScript, generando todas las vistas del lado del cliente (CSR) sin recargar el navegador. \\
+    \texttt{@angular/service-worker} y \texttt{custom-sw.js} & Capa Offline y Background Sync &
+    Combina el almacenamiento en caché del \textit{App Shell} y recursos estáticos generado por \texttt{ngsw-config.json} con un Service Worker envolvente (\texttt{custom-sw.js}) que intercepta eventos \texttt{sync} (\texttt{sync-new-posts}), \texttt{push} y \texttt{notificationclick}. \\
+    Firebase Realtime Database & Base de datos remota &
+    Provee almacenamiento JSON en la nube con acceso mediante API REST (\texttt{/post.json} y \texttt{/post/\{id\}.json}), permitiendo leer publicaciones al instante y sincronizar registros pendientes mediante peticiones \texttt{PUT} idempotentes. \\
+    Firebase Storage & Almacenamiento multimedia &
+    Almacena las imágenes de las publicaciones (como \texttt{sf-boat.jpg} y las capturas enviadas desde la app). En caso de restricciones de reglas o modo offline, la app respalda la fotografía comprimida en JPEG dentro del objeto del post. \\
+    Firebase Cloud Messaging (FCM) y Notification API & Notificaciones (SA) &
+    Permite solicitar permisos de notificación al usuario, registrar tokens de dispositivo mediante \texttt{firebase/messaging} (\texttt{getToken}, \texttt{onMessage}) y desplegar notificaciones locales o en segundo plano desde el Service Worker. \\
+    IndexedDB (\texttt{idb}) & Datos locales y cola offline &
+    Almacena las publicaciones cacheadas en el almacén \texttt{posts} para consulta instantánea sin red y encola las publicaciones creadas offline en \texttt{sync-posts} hasta completar su envío a Firebase. \\
+    Web APIs (\texttt{MediaDevices} y \texttt{Geolocation}) & Hardware del dispositivo (SA) &
+    Acceden directamente a la cámara frontal o trasera mediante \texttt{getUserMedia}, capturan la imagen en un elemento \texttt{<canvas>} y obtienen las coordenadas GPS del usuario para completar el campo de ubicación. \\
+    Vercel & Hosting y CI/CD &
+    Despliega automáticamente la compilación de producción (\texttt{dist/uteqgram/browser}) con certificado HTTPS obligatorio para Service Workers, Cámara, Geolocalización y Notificaciones Push. \\
+    \bottomrule
+\end{longtable}
+
+\section{Arquitectura de la aplicación y vistas (CSR)}
+La aplicación utiliza enrutamiento del lado del cliente (\texttt{provideRouter}) definido en \texttt{src/app/app.routes.ts} y envuelto en la cáscara principal \texttt{AppComponent} (\textit{App Shell} con barra superior responsiva, menú lateral móvil, indicador de instalación \texttt{beforeinstallprompt} y barra de notificaciones \textit{snackbar}):
+
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Home / Feed (\texttt{/}, \texttt{HomeComponent}):} Muestra el encabezado principal, el estado de conexión en tiempo real (en línea o modo offline), el contador de publicaciones pendientes por sincronizar, la cuadrícula de tarjetas obtenida con estrategia \textit{cache-then-network} y el botón flotante de cámara para abrir el modal de nueva publicación.
+    \item \textbf{Notificaciones y Diagnóstico (\texttt{/notifications}, \texttt{NotificationsComponent}):} Permite solicitar permisos de notificación, consultar el estado de Firebase Cloud Messaging y el token generado, enviar notificaciones de prueba, revisar el conteo de registros en IndexedDB, forzar sincronización manual y reiniciar la caché local.
+    \item \textbf{Ayuda (\texttt{/help}, \texttt{HelpComponent}):} Pantalla informativa sobre el uso de cámara, geolocalización, modo sin conexión y notificaciones push dentro de UTEQGram.
+    \item \textbf{Respaldo Offline (\texttt{/offline.html}):} Documento estático autocontenido servido cuando una ruta externa no se encuentra almacenada en caché sin conexión.
+\end{enumerate}
+
+\section{Parámetros de configuración de plataformas y herramientas}
+\subsection{Configuración de Firebase (\texttt{src/app/config/firebase.config.ts})}
+Los parámetros de conexión apuntan al proyecto \texttt{uteq-test-aefde}. Las operaciones de lectura, sincronización de publicaciones y almacenamiento de suscripciones utilizan la URL de Realtime Database y el bucket de Storage configurados en el módulo centralizado:
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{11.8cm}}
+    \toprule
+    \textbf{Parámetro} & \textbf{Valor / Descripción} \\
+    \midrule
+    \endhead
+    \texttt{projectId} & \texttt{uteq-test-aefde} \\
+    \texttt{authDomain} & \texttt{uteq-test-aefde.firebaseapp.com} \\
+    \texttt{databaseURL} & \texttt{https://uteq-test-aefde-default-rtdb.firebaseio.com} \\
+    \texttt{storageBucket} & \texttt{uteq-test-aefde.firebasestorage.app} \\
+    \texttt{apiKey}, \texttt{messagingSenderId}, \texttt{appId}, \texttt{vapidKey} & Parámetros del cliente Web SDK y par de claves Web Push (VAPID) de Cloud Messaging para generación de tokens FCM en \texttt{NotificationService}. \\
+    Reglas RTDB (pruebas) & Lectura y escritura abiertas (\texttt{.read: true}, \texttt{.write: true}) sobre el nodo \texttt{/post} y \texttt{/subscriptions}. \\
+    \bottomrule
+\end{longtable}
+
+\subsection{Configuración del Service Worker y Caché (\texttt{ngsw-config.json})}
+El archivo \texttt{ngsw-config.json} define las políticas de caché para el \textit{App Shell}, los recursos estáticos y la API de Firebase:
+
+\begin{lstlisting}[caption={Extracto de configuración de grupos de activos y datos en ngsw-config.json}]
+{
+  "index": "/index.html",
+  "assetGroups": [
+    { "name": "app", "installMode": "prefetch",
+      "resources": { "files": ["/favicon.svg", "/index.html", "/manifest.webmanifest", "/*.css", "/*.js"] } },
+    { "name": "assets", "installMode": "lazy", "updateMode": "prefetch",
+      "resources": { "files": ["/icons/**", "/fonts/**", "/src/images/**"] } }
+  ],
+  "dataGroups": [
+    { "name": "firebase-posts-api",
+      "urls": ["https://uteq-test-aefde-default-rtdb.firebaseio.com/**"],
+      "cacheConfig": { "maxSize": 50, "maxAge": "1d", "timeout": "5s", "strategy": "freshness" } }
+  ]
+}
+\end{lstlisting}
+
+\subsection{Manifiesto PWA (\texttt{public/manifest.webmanifest}) y Despliegue (\texttt{vercel.json})}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{11.8cm}}
+    \toprule
+    \textbf{Archivo / Parámetro} & \textbf{Configuración aplicada} \\
+    \midrule
+    \endhead
+    \texttt{manifest.webmanifest} & \texttt{name: "UTEQGram --- Momentos PWA"}, \texttt{short\_name: "UTEQGram"}, \texttt{display: "standalone"}, \texttt{start\_url: "/"}, \texttt{theme\_color: "\#3f51b5"}, \texttt{background\_color: "\#f5f7fb"}, íconos PNG de \texttt{144x144}, \texttt{192x192} y \texttt{512x512}. \\
+    \texttt{angular.json} & Builder \texttt{@angular-devkit/build-angular:application}, salida en \texttt{dist/uteqgram}, \texttt{serviceWorker: "ngsw-config.json"} en producción y presupuesto inicial máximo de \texttt{1MB} (advertencia) / \texttt{2MB} (error). \\
+    \texttt{vercel.json} & \texttt{buildCommand: "npm run build"}, \texttt{outputDirectory: "dist/uteqgram/browser"} y regla de reescritura \texttt{/((?!.*\textbackslash.).*)} $\rightarrow$ \texttt{/index.html} para rutas SPA sin afectar archivos \texttt{.js}, \texttt{.webmanifest} o \texttt{.json}. \\
+    \texttt{IdbService} & Base de datos \texttt{posts-store} versión \texttt{2} con almacenes de objetos \texttt{posts} (\texttt{keyPath: "id"}) y \texttt{sync-posts} (\texttt{keyPath: "id"}). \\
+    \bottomrule
+\end{longtable}
+
+\section{Implementación de características clave}
+\subsection{Datos locales, remotos y sincronización offline}
+\texttt{PostsService} implementa el flujo \textit{cache-then-network}: al iniciar \texttt{HomeComponent}, lee inmediatamente \texttt{posts} y \texttt{sync-posts} desde IndexedDB para mostrar contenido sin demora; en paralelo consulta \texttt{GET /post.json} en Firebase Realtime Database, fusiona los resultados remotos con las publicaciones aún pendientes de envío y actualiza el almacén local.
+
+Al publicar sin red, \texttt{savePostForSync} guarda el registro en ambos almacenes locales y registra la etiqueta \texttt{sync-new-posts} mediante \texttt{SyncManager} (respaldada además por el evento \texttt{window.online}). El archivo \texttt{public/custom-sw.js} importa \texttt{ngsw-worker.js} y atiende el evento \texttt{sync} para enviar cada elemento pendiente con \texttt{PUT} y depurar la cola local.
+
+\subsection{Uso de elementos físicos del dispositivo: Cámara y GPS}
+\texttt{CameraService} encapsula el acceso a hardware mediante \texttt{navigator.mediaDevices.getUserMedia}:
+\begin{itemize}[leftmargin=1.5em]
+    \item Abre transmisión de video en vivo (\texttt{facingMode: "environment"} o \texttt{"user"}) con botón para alternar entre cámara trasera y frontal.
+    \item Captura el fotograma actual sobre un elemento \texttt{<canvas>}, redimensiona la imagen a un máximo de \texttt{640 px} de ancho y la comprime en formato \texttt{image/jpeg} (calidad \texttt{0.72}).
+    \item Ofrece un selector de archivo nativo (\texttt{<input type="file" accept="image/*" capture="environment">}) como respaldo cuando el equipo carece de cámara o se deniega el permiso.
+    \item Integra el botón \textbf{GPS} mediante \texttt{navigator.geolocation.getCurrentPosition} para obtener latitud y longitud reales del dispositivo (y geocodificación inversa cuando hay conexión).
+\end{itemize}
+
+\subsection{Notificaciones con Firebase}
+\texttt{NotificationService} gestiona la solicitud de permisos (\texttt{Notification.requestPermission()}), inicializa \texttt{firebase/app} y \texttt{firebase/messaging} cuando las credenciales Web FCM están presentes en \texttt{FIREBASE\_CONFIG}, registra el token en \texttt{/subscriptions} de Firebase RTDB, escucha mensajes en primer plano con \texttt{onMessage} y dispara notificaciones locales vía \texttt{ServiceWorkerRegistration.showNotification} al activar permisos o publicar nuevos momentos.
+
+\section{Reporte de pruebas}
+\subsection{Pruebas automatizadas y compilación ejecutadas}
+Después de concluir la migración a Angular 19 y editar los servicios y vistas, se ejecutaron las pruebas unitarias con Karma sobre Microsoft Edge Headless y la compilación de producción:
+
+\begin{longtable}{>{\centering\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{7.7cm} >{\raggedright\arraybackslash}p{3.4cm}}
+    \toprule
+    \textbf{ID} & \textbf{Prueba / Verificación} & \textbf{Cobertura y comando ejecutado} & \textbf{Resultado observado} \\
+    \midrule
+    \endhead
+    PT-01 & Verificación de tipos TypeScript & Revisión estricta de tipos de especificaciones (\texttt{npx tsc --noEmit -p tsconfig.spec.json}). & \textbf{Aprobada} (0 errores) \\
+    PT-02 & Componente raíz y cabecera & Instanciación de \texttt{AppComponent} y renderizado del título \texttt{UTEQGram} en \texttt{Edge 158.0.0.0 Headless}. & \textbf{Aprobada} (Karma 1/5) \\
+    PT-03 & Vistas CSR (\texttt{Router}) & Instanciación de \texttt{HomeComponent}, \texttt{HelpComponent} y \texttt{NotificationsComponent}. & \textbf{Aprobada} (Karma 3/5) \\
+    PT-04 & Inyección de servicios SA/PWA & Resolución de \texttt{CameraService}, \texttt{IdbService} y \texttt{NotificationService} vía \texttt{TestBed}. & \textbf{Aprobada} (Karma 4/5) \\
+    PT-05 & Persistencia en IndexedDB & Escritura, lectura y eliminación real en el almacén \texttt{posts} de \texttt{posts-store}. & \textbf{Aprobada} (5/5 en 0.483 s) \\
+    PT-06 & Compilación de producción & \texttt{npm run build} (\texttt{ng build}) generando \textit{bundles}, \texttt{ngsw-worker.js}, \texttt{ngsw.json} y \texttt{custom-sw.js}. & \textbf{Aprobada} (\texttt{407.32 kB} / \texttt{107.25 kB} transf. en 5.287 s) \\
+    \bottomrule
+\end{longtable}
+
+\subsection{Lista de verificación funcional en despliegue}
+La siguiente matriz resume el comportamiento diseñado y las validaciones manuales a comprobar directamente sobre la URL publicada en HTTPS (\url{https://proyecto-del-curso-deqr.vercel.app/}) con hardware físico:
+
+\begin{longtable}{>{\centering\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{7.8cm} >{\raggedright\arraybackslash}p{3.1cm}}
+    \toprule
+    \textbf{ID} & \textbf{Escenario} & \textbf{Comportamiento esperado} & \textbf{Estado} \\
+    \midrule
+    \endhead
+    PF-01 & Carga remota Firebase & \texttt{HomeComponent} obtiene publicaciones de \texttt{/post.json} y las muestra como tarjetas. & Verificado en arquitectura / Por validar en Vercel \\
+    PF-02 & Modo offline y Background Sync & Al desactivar la red en DevTools, el feed carga desde IndexedDB; un post nuevo queda en cola y se envía al reconectar. & Lógica IDB probada; sync en vivo por validar \\
+    PF-03 & Captura de cámara y GPS & El modal abre cámara con \texttt{getUserMedia}, captura en canvas y adjunta ubicación GPS. & Por validar en dispositivo físico HTTPS \\
+    PF-04 & Notificaciones Firebase & El botón habilita permisos, emite notificación de bienvenida y notifica al publicar. & Por validar en navegador HTTPS \\
+    PF-05 & Instalabilidad PWA & \texttt{manifest.webmanifest} e íconos permiten instalar UTEQGram como app independiente. & Artefactos generados en \texttt{dist/uteqgram/browser} \\
+    \bottomrule
+\end{longtable}
+
+\section{Conclusiones}
+La migración de \textbf{UTEQGram} a \textbf{Angular 19} permitió transformar el prototipo estático original en una Aplicación Web Progresiva modular, mantenible y completamente orientada a componentes. Se integró el flujo completo de datos remotos con \textbf{Firebase Realtime Database} y \textbf{Storage}, persistencia local y cola de sincronización en \textbf{IndexedDB}, caché del \textit{App Shell} y sincronización en segundo plano mediante \texttt{ngsw-config.json} + \texttt{custom-sw.js}, además de capacidades nativas del dispositivo como captura fotográfica por \textbf{cámara}, \textbf{geolocalización} y \textbf{notificaciones con Firebase}.
+
+Las pruebas unitarias automatizadas (5 de 5 casos exitosos en Edge Headless) y la compilación de producción (\texttt{ng build}) confirmaron la integridad de los componentes, servicios, almacenamiento en IndexedDB y artefactos PWA generados para su publicación en Vercel.
+
+\end{document}

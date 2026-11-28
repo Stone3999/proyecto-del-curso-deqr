@@ -1,0 +1,44 @@
+<section class="page-container">
+  <div class="help-hero">
+    <h1>Centro de Ayuda — UTEQGram</h1>
+    <p>Aprende cómo funciona nuestra Aplicación Web Progresiva en Angular con Firebase, cámara y soporte sin conexión.</p>
+  </div>
+
+  <div class="help-grid">
+    <article class="help-card">
+      <span class="material-icons help-icon">photo_camera</span>
+      <h3>Cámara y Geolocalización</h3>
+      <p>
+        Al presionar el botón flotante de cámara, UTEQGram solicita acceso a la cámara trasera o frontal del dispositivo
+        mediante <code>navigator.mediaDevices.getUserMedia</code> y permite adjuntar tu ubicación física vía GPS.
+      </p>
+    </article>
+
+    <article class="help-card">
+      <span class="material-icons help-icon">cloud_off</span>
+      <h3>Modo Offline e IndexedDB</h3>
+      <p>
+        Las publicaciones se almacenan localmente en <strong>IndexedDB</strong> (<code>posts-store</code>). Si pierdes
+        conexión, los nuevos posts se guardan en <code>sync-posts</code> y se envían a Firebase al reconectar.
+      </p>
+    </article>
+
+    <article class="help-card">
+      <span class="material-icons help-icon">notifications_active</span>
+      <h3>Notificaciones con Firebase</h3>
+      <p>
+        Desde la pestaña de notificaciones puedes otorgar permisos push, vincular Firebase Cloud Messaging (FCM) y
+        recibir avisos cuando publiques nuevos momentos.
+      </p>
+      <a routerLink="/notifications" class="btn btn-primary">Ir a Notificaciones</a>
+    </article>
+  </div>
+
+  <div class="contact-box">
+    <h3>¿Necesitas soporte?</h3>
+    <p>Proyecto académico de Ingeniería en Desarrollo y Gestión de Software — UTEQ.</p>
+    <div class="contact-actions">
+      <a routerLink="/" class="btn btn-accent">Volver al Feed</a>
+    </div>
+  </div>
+</section>

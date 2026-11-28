@@ -1,0 +1,80 @@
+<section class="page-container">
+  <div class="section-header">
+    <h1>Notificaciones Firebase y Estado Offline</h1>
+    <p>Administra permisos de notificaciones push (FCM), sincronización en segundo plano y almacenamiento local.</p>
+  </div>
+
+  @if (notifState$ | async; as state) {
+    <div class="panel-grid">
+      <article class="panel-card">
+        <h3>Firebase Cloud Messaging &amp; Permisos</h3>
+        <ul class="status-list">
+          <li>
+            <span>API de Notificaciones:</span>
+            <strong>{{ state.supported ? 'Soportada' : 'No soportada' }}</strong>
+          </li>
+          <li>
+            <span>Permiso actual:</span>
+            <strong class="badge" [class.ok]="state.permission === 'granted'">{{ state.permission }}</strong>
+          </li>
+          <li>
+            <span>Credenciales Web FCM:</span>
+            <strong>{{ state.fcmConfigured ? 'Configuradas' : 'Modo Web Push local (sin VAPID)' }}</strong>
+          </li>
+        </ul>
+
+        @if (state.fcmToken) {
+          <div class="token-box">
+            <label>Token FCM registrado:</label>
+            <code>{{ state.fcmToken }}</code>
+          </div>
+        }
+
+        <div class="panel-actions">
+          <button type="button" class="btn btn-accent" (click)="enable()">
+            <span class="material-icons">notifications_active</span>
+            Habilitar Notificaciones
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline"
+            [disabled]="state.permission !== 'granted'"
+            (click)="sendTest()"
+          >
+            <span class="material-icons">send</span>
+            Enviar Prueba
+          </button>
+        </div>
+      </article>
+
+      <article class="panel-card">
+        <h3>Sincronización Local (IndexedDB)</h3>
+        <ul class="status-list">
+          <li>
+            <span>Estado de red:</span>
+            <strong>{{ (isOnline$ | async) ? 'En línea' : 'Sin conexión' }}</strong>
+          </li>
+          <li>
+            <span>Publicaciones en caché local:</span>
+            <strong>{{ (posts$ | async)?.length || 0 }}</strong>
+          </li>
+          <li>
+            <span>Pendientes por sincronizar:</span>
+            <strong>{{ (pendingCount$ | async) || 0 }}</strong>
+          </li>
+        </ul>
+
+        <div class="panel-actions">
+          <button type="button" class="btn btn-primary" (click)="syncNow()">
+            <span class="material-icons">sync</span>
+            Sincronizar Ahora
+          </button>
+          <button type="button" class="btn btn-outline" (click)="clearCache()">
+            <span class="material-icons">delete_sweep</span>
+            Limpiar IndexedDB
+          </button>
+        </div>
+      </article>
+    </div>
+  }
+</section>
