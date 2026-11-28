@@ -29,6 +29,20 @@ describe('UTEQGram Angular PWA Suite', () => {
     expect(compiled.querySelector('.mdl-layout-title')?.textContent).toContain('UTEQGram');
   });
 
+  it('should close the drawer from its close button', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    compiled.querySelector<HTMLElement>('.mdl-layout__drawer-button')?.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.mdl-layout__drawer')?.classList.contains('is-visible')).toBeTrue();
+
+    compiled.querySelector<HTMLButtonElement>('.drawer-close-button')?.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.mdl-layout__drawer')?.classList.contains('is-visible')).toBeFalse();
+  });
+
   it('should instantiate HomeComponent, HelpComponent, and NotificationsComponent', () => {
     const home = TestBed.createComponent(HomeComponent).componentInstance;
     const help = TestBed.createComponent(HelpComponent).componentInstance;

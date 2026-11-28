@@ -40,7 +40,18 @@
     </header>
 
     <div class="mdl-layout__drawer" [class.is-visible]="drawerOpen" [attr.aria-hidden]="!drawerOpen">
-      <span class="mdl-layout-title">UTEQGram</span>
+      <div class="drawer-header">
+        <span class="mdl-layout-title">UTEQGram</span>
+        <button
+          type="button"
+          class="drawer-close-button"
+          aria-label="Cerrar menú"
+          title="Cerrar menú"
+          (click)="closeDrawer()"
+        >
+          <i class="material-icons" aria-hidden="true">close</i>
+        </button>
+      </div>
       <nav class="mdl-navigation">
         <a class="mdl-navigation__link" routerLink="/" (click)="closeDrawer()">Feed</a>
         <a class="mdl-navigation__link" routerLink="/notifications" (click)="closeDrawer()">Notificaciones</a>

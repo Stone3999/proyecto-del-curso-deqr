@@ -7,6 +7,7 @@
     "start": "ng serve",
     "prebuild": "node scripts/inject-env.mjs",
     "build": "ng build",
+    "build:functions": "npm --prefix functions run build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

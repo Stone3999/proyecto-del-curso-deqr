@@ -7,3 +7,30 @@
   flex: 1 0 auto;
   min-height: calc(100vh - 64px);
 }
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 8px 0 16px;
+}
+
+.drawer-close-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: #424242;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.drawer-close-button:focus-visible {
+  outline: 2px solid #3f51b5;
+  outline-offset: 2px;
+}
