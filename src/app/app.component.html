@@ -1,72 +1,85 @@
-<div class="app-shell">
-  <header class="top-bar">
-    <div class="top-bar-left">
-      <button type="button" class="menu-btn" aria-label="Menú" (click)="toggleDrawer()">
-        <span class="material-icons">menu</span>
-      </button>
-      <a routerLink="/" class="brand-title">UTEQGram</a>
-    </div>
-
-    <nav class="desktop-nav">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Feed</a>
-      <a routerLink="/notifications" routerLinkActive="active">Notificaciones</a>
-      <a routerLink="/help" routerLinkActive="active">Ayuda</a>
-
-      @if (canInstall$ | async) {
-        <button type="button" class="btn btn-outline-light" (click)="installApp()">
-          <span class="material-icons">download</span>
-          Instalar App
-        </button>
-      }
-
-      <button type="button" class="btn btn-accent" (click)="enableNotifications()">
-        <span class="material-icons">notifications</span>
-        {{ (notifState$ | async)?.permission === 'granted' ? 'Notificaciones Activas' : 'Habilitar Notificaciones' }}
-      </button>
-    </nav>
-  </header>
-
-  @if (drawerOpen) {
-    <div class="drawer-backdrop" (click)="closeDrawer()">
-      <aside class="mobile-drawer" (click)="$event.stopPropagation()">
-        <div class="drawer-header">
-          <span>UTEQGram</span>
-          <button type="button" class="icon-btn" (click)="closeDrawer()">
-            <span class="material-icons">close</span>
-          </button>
-        </div>
-        <nav class="drawer-nav">
-          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeDrawer()">
-            <span class="material-icons">home</span> Feed
-          </a>
-          <a routerLink="/notifications" routerLinkActive="active" (click)="closeDrawer()">
-            <span class="material-icons">notifications</span> Notificaciones
-          </a>
-          <a routerLink="/help" routerLinkActive="active" (click)="closeDrawer()">
-            <span class="material-icons">help</span> Ayuda
-          </a>
-        </nav>
-        <div class="drawer-actions">
+<div id="app">
+  <div class="mdl-layout mdl-js-layout mdl-layout--fixed-header is-upgraded">
+    <header class="mdl-layout__header is-casting-shadow">
+      <div
+        role="button"
+        tabindex="0"
+        class="mdl-layout__drawer-button"
+        aria-label="Menú"
+        (click)="toggleDrawer()"
+      >
+        <i class="material-icons">menu</i>
+      </div>
+      <div class="mdl-layout__header-row">
+        <span class="mdl-layout-title">UTEQGram</span>
+        <div class="mdl-layout-spacer"></div>
+        <nav class="mdl-navigation mdl-layout--large-screen-only">
+          <a class="mdl-navigation__link" routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">Feed</a>
+          <a class="mdl-navigation__link" routerLink="/notifications" routerLinkActive="is-active">Notificaciones</a>
+          <a class="mdl-navigation__link" routerLink="/help" routerLinkActive="is-active">Help</a>
           @if (canInstall$ | async) {
-            <button type="button" class="btn btn-primary" (click)="installApp()">
-              <span class="material-icons">download</span> Instalar App
+            <button
+              type="button"
+              class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored"
+              (click)="installApp()"
+            >
+              Instalar App
             </button>
           }
-          <button type="button" class="btn btn-accent" (click)="enableNotifications()">
-            <span class="material-icons">notifications</span> Habilitar Notificaciones
+          <div class="drawer-option">
+            <button
+              type="button"
+              class="enable-notifications mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-color--accent"
+              (click)="enableNotifications()"
+            >
+              {{ (notifState$ | async)?.permission === 'granted' ? 'Notificaciones Activas' : 'Habilitar Notificaciones' }}
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <div class="mdl-layout__drawer" [class.is-visible]="drawerOpen" [attr.aria-hidden]="!drawerOpen">
+      <span class="mdl-layout-title">UTEQGram</span>
+      <nav class="mdl-navigation">
+        <a class="mdl-navigation__link" routerLink="/" (click)="closeDrawer()">Feed</a>
+        <a class="mdl-navigation__link" routerLink="/notifications" (click)="closeDrawer()">Notificaciones</a>
+        <a class="mdl-navigation__link" routerLink="/help" (click)="closeDrawer()">Help</a>
+        @if (canInstall$ | async) {
+          <div class="drawer-option">
+            <button
+              type="button"
+              class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored"
+              (click)="installApp()"
+            >
+              Instalar App
+            </button>
+          </div>
+        }
+        <div class="drawer-option">
+          <button
+            type="button"
+            class="enable-notifications mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-color--accent"
+            (click)="enableNotifications()"
+          >
+            {{ (notifState$ | async)?.permission === 'granted' ? 'Notificaciones Activas' : 'Habilitar Notificaciones' }}
           </button>
         </div>
-      </aside>
+      </nav>
     </div>
-  }
 
-  <main class="main-content">
-    <router-outlet />
-  </main>
+    @if (drawerOpen) {
+      <div class="mdl-layout__obfuscator is-visible" (click)="closeDrawer()"></div>
+    }
 
-  @if (toast$ | async; as toastMessage) {
-    <div class="snackbar" role="status" aria-live="polite">
-      {{ toastMessage }}
-    </div>
-  }
+    <main class="mdl-layout__content mat-typography">
+      <router-outlet />
+
+      @if (toast$ | async; as toastMessage) {
+        <div id="confirmation-toast" aria-live="assertive" aria-atomic="true" class="mdl-snackbar mdl-snackbar--active">
+          <div class="mdl-snackbar__text">{{ toastMessage }}</div>
+        </div>
+      }
+    </main>
+  </div>
 </div>

@@ -26,7 +26,7 @@ describe('UTEQGram Angular PWA Suite', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand-title')?.textContent).toContain('UTEQGram');
+    expect(compiled.querySelector('.mdl-layout-title')?.textContent).toContain('UTEQGram');
   });
 
   it('should instantiate HomeComponent, HelpComponent, and NotificationsComponent', () => {

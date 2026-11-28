@@ -1,89 +1,13 @@
-.page-container {
+.mdl-grid {
   max-width: 960px;
-  margin: 0 auto;
-  padding: 2rem 1rem 4rem;
+  margin: auto;
 }
 
-.section-header {
-  margin-bottom: 1.5rem;
+.notif-card {
+  width: 100%;
 }
 
-.section-header h1 {
-  margin: 0 0 0.4rem;
-  color: #3f51b5;
-}
-
-.section-header p {
-  margin: 0;
-  color: #4b5563;
-}
-
-.panel-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.25rem;
-}
-
-.panel-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 1.35rem;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-}
-
-.panel-card h3 {
-  margin: 0 0 1rem;
-  color: #1f2937;
-}
-
-.status-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.status-list li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #f3f4f6;
-  padding-bottom: 0.45rem;
-  font-size: 0.92rem;
-}
-
-.badge {
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  background: #e5e7eb;
-  font-size: 0.8rem;
-}
-
-.badge.ok {
-  background: #d1fae5;
-  color: #065f46;
-}
-
-.token-box {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 0.65rem;
-  margin-bottom: 1rem;
-  font-size: 0.78rem;
+.token-text {
   word-break: break-all;
-}
-
-.token-box label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-
-.panel-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  font-size: 12px;
 }

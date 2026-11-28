@@ -27,6 +27,7 @@
               }
             ],
             "styles": [
+              "public/css/material.indigo-pink.min.css",
               "src/styles.css"
             ],
             "scripts": []
@@ -86,6 +87,7 @@
               }
             ],
             "styles": [
+              "public/css/material.indigo-pink.min.css",
               "src/styles.css"
             ],
             "scripts": []

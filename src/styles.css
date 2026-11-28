@@ -9,7 +9,7 @@
   font-family: 'Material Icons';
   font-weight: normal;
   font-style: normal;
-  font-size: 20px;
+  font-size: 24px;
   line-height: 1;
   letter-spacing: normal;
   text-transform: none;
@@ -20,56 +20,14 @@
   -webkit-font-smoothing: antialiased;
 }
 
-body {
-  margin: 0;
-  font-family: 'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background: #f5f7fb;
-  color: #1f2937;
+.text-center {
+  text-align: center;
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  border: none;
-  border-radius: 8px;
-  padding: 0.5rem 0.9rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-  transition: opacity 0.15s ease, transform 0.1s ease;
+.drawer-option {
+  padding: 16px;
 }
 
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.btn-primary {
-  background: #3f51b5;
-  color: #fff;
-}
-
-.btn-accent {
-  background: #ff4081;
-  color: #fff;
-}
-
-.btn-outline {
-  background: #fff;
-  color: #3f51b5;
-  border: 1px solid #c5cae9;
-}
-
-.btn-outline-light {
-  background: transparent;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-}
-
-.btn-ghost {
-  background: transparent;
-  color: #4b5563;
+.mdl-button {
+  margin: 10px;
 }

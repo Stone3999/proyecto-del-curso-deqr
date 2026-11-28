@@ -105,8 +105,8 @@ Cada tecnología seleccionada responde a un requerimiento específico de la PWA:
     \textbf{Herramienta / Plataforma} & \textbf{Categoría} & \textbf{Justificación técnica en el caso de estudio} \\
     \midrule
     \endhead
-    Angular 19 (Standalone + Router) & Framework Frontend (DE) &
-    Estructura la aplicación en componentes independientes (\texttt{HomeComponent}, \texttt{NotificationsComponent}, \texttt{HelpComponent}) y servicios inyectables tipados con TypeScript, generando todas las vistas del lado del cliente (CSR) sin recargar el navegador. \\
+    Angular 19 (Standalone + Router) y MDL & Framework Frontend (DE) &
+    Estructura la aplicación en componentes independientes (\texttt{HomeComponent}, \texttt{NotificationsComponent}, \texttt{HelpComponent}) y servicios inyectables tipados con TypeScript, generando todas las vistas del lado del cliente (CSR) y conservando la interfaz clásica con \textit{Material Design Lite} (\texttt{material.indigo-pink.min.css}). \\
     \texttt{@angular/service-worker} y \texttt{custom-sw.js} & Capa Offline y Background Sync &
     Combina el almacenamiento en caché del \textit{App Shell} y recursos estáticos generado por \texttt{ngsw-config.json} con un Service Worker envolvente (\texttt{custom-sw.js}) que intercepta eventos \texttt{sync} (\texttt{sync-new-posts}), \texttt{push} y \texttt{notificationclick}. \\
     Firebase Realtime Database & Base de datos remota &
@@ -162,7 +162,7 @@ El archivo \texttt{ngsw-config.json} define las políticas de caché para el \te
     { "name": "app", "installMode": "prefetch",
       "resources": { "files": ["/favicon.svg", "/index.html", "/manifest.webmanifest", "/*.css", "/*.js"] } },
     { "name": "assets", "installMode": "lazy", "updateMode": "prefetch",
-      "resources": { "files": ["/icons/**", "/fonts/**", "/src/images/**"] } }
+      "resources": { "files": ["/css/**", "/js/**", "/icons/**", "/fonts/**", "/src/images/**"] } }
   ],
   "dataGroups": [
     { "name": "firebase-posts-api",
@@ -216,8 +216,8 @@ Después de concluir la migración a Angular 19 y editar los servicios y vistas,
     PT-02 & Componente raíz y cabecera & Instanciación de \texttt{AppComponent} y renderizado del título \texttt{UTEQGram} en \texttt{Edge 158.0.0.0 Headless}. & \textbf{Aprobada} (Karma 1/5) \\
     PT-03 & Vistas CSR (\texttt{Router}) & Instanciación de \texttt{HomeComponent}, \texttt{HelpComponent} y \texttt{NotificationsComponent}. & \textbf{Aprobada} (Karma 3/5) \\
     PT-04 & Inyección de servicios SA/PWA & Resolución de \texttt{CameraService}, \texttt{IdbService} y \texttt{NotificationService} vía \texttt{TestBed}. & \textbf{Aprobada} (Karma 4/5) \\
-    PT-05 & Persistencia en IndexedDB & Escritura, lectura y eliminación real en el almacén \texttt{posts} de \texttt{posts-store}. & \textbf{Aprobada} (5/5 en 0.483 s) \\
-    PT-06 & Compilación de producción & \texttt{npm run build} (\texttt{ng build}) generando \textit{bundles}, \texttt{ngsw-worker.js}, \texttt{ngsw.json} y \texttt{custom-sw.js}. & \textbf{Aprobada} (\texttt{407.32 kB} / \texttt{107.25 kB} transf. en 5.287 s) \\
+    PT-05 & Persistencia en IndexedDB & Escritura, lectura y eliminación real en el almacén \texttt{posts} de \texttt{posts-store}. & \textbf{Aprobada} (5/5 en 0.499 s) \\
+    PT-06 & Compilación de producción & \texttt{npm run build} (\texttt{ng build}) generando \textit{bundles}, \texttt{ngsw-worker.js}, \texttt{ngsw.json} y \texttt{custom-sw.js}. & \textbf{Aprobada} (\texttt{523.36 kB} / \texttt{117.31 kB} transf. en 6.082 s) \\
     \bottomrule
 \end{longtable}
 

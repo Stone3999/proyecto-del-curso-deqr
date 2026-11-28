@@ -1,4 +1,4 @@
-import { AsyncPipe, DatePipe } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CameraService, CapturedPhoto } from '../../services/camera.service';
@@ -9,7 +9,7 @@ import { PwaService } from '../../services/pwa.service';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, FormsModule],
+  imports: [AsyncPipe, FormsModule],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })

@@ -1,80 +1,69 @@
-<section class="page-container">
-  <div class="section-header">
-    <h1>Notificaciones Firebase y Estado Offline</h1>
-    <p>Administra permisos de notificaciones push (FCM), sincronización en segundo plano y almacenamiento local.</p>
+<div class="mdl-grid">
+  <div class="mdl-cell mdl-cell--12-col text-center">
+    <h4 class="mdl-color-text--primary">Notificaciones Firebase y Caché Offline</h4>
   </div>
 
   @if (notifState$ | async; as state) {
-    <div class="panel-grid">
-      <article class="panel-card">
-        <h3>Firebase Cloud Messaging &amp; Permisos</h3>
-        <ul class="status-list">
-          <li>
-            <span>API de Notificaciones:</span>
-            <strong>{{ state.supported ? 'Soportada' : 'No soportada' }}</strong>
-          </li>
-          <li>
-            <span>Permiso actual:</span>
-            <strong class="badge" [class.ok]="state.permission === 'granted'">{{ state.permission }}</strong>
-          </li>
-          <li>
-            <span>Credenciales Web FCM:</span>
-            <strong>{{ state.fcmConfigured ? 'Configuradas' : 'Modo Web Push local (sin VAPID)' }}</strong>
-          </li>
-        </ul>
-
-        @if (state.fcmToken) {
-          <div class="token-box">
-            <label>Token FCM registrado:</label>
-            <code>{{ state.fcmToken }}</code>
-          </div>
-        }
-
-        <div class="panel-actions">
-          <button type="button" class="btn btn-accent" (click)="enable()">
-            <span class="material-icons">notifications_active</span>
+    <div class="mdl-cell mdl-cell--6-col mdl-cell--12-col-tablet">
+      <div class="mdl-card mdl-shadow--2dp notif-card">
+        <div class="mdl-card__title mdl-color--primary mdl-color-text--white">
+          <h2 class="mdl-card__title-text">Notificaciones Push (Firebase)</h2>
+        </div>
+        <div class="mdl-card__supporting-text">
+          <p><strong>Soporte del navegador:</strong> {{ state.supported ? 'Disponible' : 'No disponible' }}</p>
+          <p><strong>Permiso actual:</strong> {{ state.permission }}</p>
+          <p><strong>Modo FCM:</strong> {{ state.fcmConfigured ? 'Credenciales Web configuradas' : 'Notificaciones vía Service Worker' }}</p>
+          @if (state.fcmToken) {
+            <p class="token-text"><strong>Token FCM:</strong> {{ state.fcmToken }}</p>
+          }
+        </div>
+        <div class="mdl-card__actions mdl-card--border text-center">
+          <button
+            type="button"
+            class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-color--accent"
+            (click)="enable()"
+          >
             Habilitar Notificaciones
           </button>
           <button
             type="button"
-            class="btn btn-outline"
+            class="mdl-button mdl-js-button mdl-button--raised"
             [disabled]="state.permission !== 'granted'"
             (click)="sendTest()"
           >
-            <span class="material-icons">send</span>
-            Enviar Prueba
+            Probar Notificación
           </button>
         </div>
-      </article>
-
-      <article class="panel-card">
-        <h3>Sincronización Local (IndexedDB)</h3>
-        <ul class="status-list">
-          <li>
-            <span>Estado de red:</span>
-            <strong>{{ (isOnline$ | async) ? 'En línea' : 'Sin conexión' }}</strong>
-          </li>
-          <li>
-            <span>Publicaciones en caché local:</span>
-            <strong>{{ (posts$ | async)?.length || 0 }}</strong>
-          </li>
-          <li>
-            <span>Pendientes por sincronizar:</span>
-            <strong>{{ (pendingCount$ | async) || 0 }}</strong>
-          </li>
-        </ul>
-
-        <div class="panel-actions">
-          <button type="button" class="btn btn-primary" (click)="syncNow()">
-            <span class="material-icons">sync</span>
-            Sincronizar Ahora
-          </button>
-          <button type="button" class="btn btn-outline" (click)="clearCache()">
-            <span class="material-icons">delete_sweep</span>
-            Limpiar IndexedDB
-          </button>
-        </div>
-      </article>
+      </div>
     </div>
   }
-</section>
+
+  <div class="mdl-cell mdl-cell--6-col mdl-cell--12-col-tablet">
+    <div class="mdl-card mdl-shadow--2dp notif-card">
+      <div class="mdl-card__title mdl-color--primary mdl-color-text--white">
+        <h2 class="mdl-card__title-text">Almacenamiento Local (IndexedDB)</h2>
+      </div>
+      <div class="mdl-card__supporting-text">
+        <p><strong>Estado de red:</strong> {{ (isOnline$ | async) ? 'En línea' : 'Sin conexión' }}</p>
+        <p><strong>Posts guardados localmente:</strong> {{ (posts$ | async)?.length || 0 }}</p>
+        <p><strong>Pendientes por sincronizar:</strong> {{ (pendingCount$ | async) || 0 }}</p>
+      </div>
+      <div class="mdl-card__actions mdl-card--border text-center">
+        <button
+          type="button"
+          class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored"
+          (click)="syncNow()"
+        >
+          Sincronizar Ahora
+        </button>
+        <button
+          type="button"
+          class="mdl-button mdl-js-button mdl-button--raised"
+          (click)="clearCache()"
+        >
+          Limpiar IndexedDB
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

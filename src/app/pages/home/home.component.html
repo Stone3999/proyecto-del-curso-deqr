@@ -1,173 +1,154 @@
-<section class="hero-section">
-  <img src="/src/images/main-image.jpg" alt="Explora momentos UTEQGram" class="hero-image" />
-  <div class="hero-overlay">
-    <h1>Comparte tus Momentos</h1>
-    <p>PWA Comunitaria UTEQGram con sincronización offline, Firebase y cámara en vivo</p>
-    <div class="status-pills">
-      <span class="status-pill" [class.online]="isOnline$ | async" [class.offline]="!(isOnline$ | async)">
-        {{ (isOnline$ | async) ? 'En línea (Firebase RTDB)' : 'Modo sin conexión (IndexedDB)' }}
-      </span>
-      @if ((pendingCount$ | async); as pending) {
-        @if (pending > 0) {
-          <button type="button" class="sync-pill" (click)="forceSync()">
-            {{ pending }} pendiente{{ pending > 1 ? 's' : '' }} por sincronizar
+<div id="create-post" [style.transform]="isModalOpen ? 'translateY(0)' : 'translateY(100vh)'">
+  <div class="camera-section">
+    @if (!capturedPhoto) {
+      <video #videoPreview playsinline muted [hidden]="!cameraActive" id="player"></video>
+      @if (!cameraActive && cameraError) {
+        <p class="camera-hint">{{ cameraError }}</p>
+      }
+      <div class="camera-buttons">
+        @if (cameraActive) {
+          <button
+            type="button"
+            class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored"
+            (click)="capturePhoto()"
+          >
+            Capturar
+          </button>
+          <button
+            type="button"
+            class="mdl-button mdl-js-button mdl-button--raised"
+            (click)="switchCamera()"
+          >
+            Cambiar Cámara
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="mdl-button mdl-js-button mdl-button--raised"
+            (click)="startCamera()"
+          >
+            Abrir Cámara
           </button>
         }
-      }
-    </div>
-  </div>
-</section>
-
-<section class="feed-container">
-  <div class="feed-header">
-    <h2>Publicaciones recientes</h2>
-    @if (loading$ | async) {
-      <span class="loading-tag">Actualizando feed...</span>
-    }
-  </div>
-
-  @if ((posts$ | async); as posts) {
-    @if (posts.length === 0) {
-      <div class="empty-state">
-        <span class="material-icons empty-icon">photo_camera</span>
-        <p>No hay publicaciones disponibles todavía. ¡Captura el primer momento!</p>
+        <label class="mdl-button mdl-js-button mdl-button--raised">
+          Elegir Imagen
+          <input type="file" accept="image/*" capture="environment" (change)="onFileSelected($event)" hidden />
+        </label>
       </div>
     } @else {
-      <div class="cards-grid">
-        @for (post of posts; track post.id) {
-          <article class="moment-card">
-            <div class="card-media">
-              <img [src]="post.image" [alt]="post.title" (error)="onImageError($event)" />
-              <div class="card-media-overlay">
-                <h3>{{ post.title }}</h3>
-              </div>
-              @if (post.synced === false) {
-                <span class="badge-pending">Pendiente de sync</span>
-              }
-            </div>
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="material-icons meta-icon">place</span>
-                <span>{{ post.location }}</span>
-              </div>
-              @if (post.id && post.id !== 'first-post') {
-                <span class="card-date">{{ post.id | date: 'short' }}</span>
-              }
-            </div>
-          </article>
-        }
-      </div>
-    }
-  }
-</section>
-
-<button
-  type="button"
-  class="fab-button"
-  aria-label="Crear nueva publicación"
-  title="Nueva publicación con cámara"
-  (click)="openModal()"
->
-  <span class="material-icons">add_a_photo</span>
-</button>
-
-@if (isModalOpen) {
-  <div class="modal-backdrop" (click)="closeModal()">
-    <div class="modal-sheet" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <h2>Nuevo Momento</h2>
-        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="closeModal()">
-          <span class="material-icons">close</span>
+      <img [src]="capturedPhoto.dataUrl" alt="Vista previa" class="captured-preview" />
+      <div>
+        <button
+          type="button"
+          class="mdl-button mdl-js-button mdl-button--raised"
+          (click)="retakePhoto()"
+        >
+          Tomar otra
         </button>
       </div>
-
-      <div class="camera-box">
-        @if (!capturedPhoto) {
-          <video #videoPreview playsinline muted [hidden]="!cameraActive" class="camera-video"></video>
-          @if (!cameraActive) {
-            <div class="camera-placeholder">
-              <span class="material-icons">videocam_off</span>
-              <p>{{ cameraError || 'Inicializando cámara del dispositivo...' }}</p>
-            </div>
-          }
-          <div class="camera-controls">
-            @if (cameraActive) {
-              <button type="button" class="btn btn-primary" (click)="capturePhoto()">
-                <span class="material-icons">camera</span>
-                Capturar Foto
-              </button>
-              <button type="button" class="btn btn-outline" (click)="switchCamera()">
-                <span class="material-icons">flip_camera_android</span>
-                Voltear
-              </button>
-            } @else {
-              <button type="button" class="btn btn-outline" (click)="startCamera()">
-                <span class="material-icons">videocam</span>
-                Reintentar Cámara
-              </button>
-            }
-            <label class="btn btn-outline file-label">
-              <span class="material-icons">upload_file</span>
-              Subir / Cámara Nativa
-              <input type="file" accept="image/*" capture="environment" (change)="onFileSelected($event)" hidden />
-            </label>
-          </div>
-        } @else {
-          <img [src]="capturedPhoto.dataUrl" alt="Vista previa capturada" class="photo-preview" />
-          <div class="camera-controls">
-            <button type="button" class="btn btn-outline" (click)="retakePhoto()">
-              <span class="material-icons">refresh</span>
-              Tomar otra foto
-            </button>
-          </div>
-        }
-      </div>
-
-      <form (ngSubmit)="submitPost()" class="post-form">
-        <div class="form-field">
-          <label for="post-title">Título del momento</label>
-          <input
-            id="post-title"
-            name="title"
-            type="text"
-            [(ngModel)]="title"
-            placeholder="Ej. Práctica en laboratorio UTEQ"
-            required
-          />
-        </div>
-
-        <div class="form-field">
-          <label for="post-location">Ubicación</label>
-          <div class="location-row">
-            <input
-              id="post-location"
-              name="location"
-              type="text"
-              [(ngModel)]="location"
-              placeholder="Ej. Querétaro, México"
-              required
-            />
-            <button
-              type="button"
-              class="btn btn-outline"
-              [disabled]="locating"
-              (click)="detectLocation()"
-              title="Detectar ubicación física con GPS"
-            >
-              <span class="material-icons">my_location</span>
-              {{ locating ? '...' : 'GPS' }}
-            </button>
-          </div>
-        </div>
-
-        <div class="form-actions">
-          <button type="button" class="btn btn-ghost" (click)="closeModal()">Cancelar</button>
-          <button type="submit" class="btn btn-accent" [disabled]="isSubmitting">
-            <span class="material-icons">send</span>
-            {{ isSubmitting ? 'Guardando...' : 'Publicar!' }}
-          </button>
-        </div>
-      </form>
-    </div>
+    }
   </div>
-}
+
+  <form (ngSubmit)="submitPost()">
+    <div class="input-section mdl-textfield mdl-js-textfield is-upgraded" [class.is-dirty]="title.length > 0">
+      <input class="mdl-textfield__input" type="text" id="title" name="title" [(ngModel)]="title" required>
+      <label class="mdl-textfield__label" for="title">Title</label>
+    </div>
+
+    <div class="input-section mdl-textfield mdl-js-textfield is-upgraded" id="manual-location" [class.is-dirty]="location.length > 0">
+      <input class="mdl-textfield__input" type="text" id="location" name="location" [(ngModel)]="location" required>
+      <label class="mdl-textfield__label" for="location">Location</label>
+    </div>
+
+    <div>
+      <button
+        type="button"
+        class="mdl-button mdl-js-button mdl-button--raised"
+        [disabled]="locating"
+        (click)="detectLocation()"
+      >
+        {{ locating ? 'Obteniendo GPS...' : 'Usar Ubicación' }}
+      </button>
+    </div>
+
+    <br>
+    <div>
+      <button
+        class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored mdl-color--accent"
+        type="submit"
+        id="post-btn"
+        [disabled]="isSubmitting"
+      >
+        {{ isSubmitting ? 'Guardando...' : 'Postear!' }}
+      </button>
+    </div>
+    <br>
+    <div>
+      <button
+        class="mdl-button mdl-js-button mdl-button--fab"
+        id="close-create-post-modal-btn"
+        type="button"
+        (click)="closeModal()"
+      >
+        <i class="material-icons">close</i>
+      </button>
+    </div>
+  </form>
+</div>
+
+<img src="/src/images/main-image.jpg" alt="Explore the City" class="main-image">
+
+<div class="page-content">
+  <h5 class="text-center mdl-color-text--primary">Comparte tus Momentos</h5>
+
+  <div class="text-center status-line">
+    @if (!(isOnline$ | async)) {
+      <span class="offline-note">Modo sin conexión (datos locales en IndexedDB)</span>
+    }
+    @if ((pendingCount$ | async); as pending) {
+      @if (pending > 0) {
+        <button type="button" class="mdl-button mdl-js-button mdl-button--accent" (click)="forceSync()">
+          Sincronizar {{ pending }} pendiente{{ pending > 1 ? 's' : '' }}
+        </button>
+      }
+    }
+  </div>
+
+  <div id="shared-moments">
+    @if ((posts$ | async); as posts) {
+      @if (posts.length === 0 && !(loading$ | async)) {
+        <p class="text-center">No hay momentos guardados todavía.</p>
+      }
+      @for (post of posts; track post.id) {
+        <div class="shared-moment-card mdl-card mdl-shadow--2dp">
+          <div class="mdl-card__title" style="height: 180px;">
+            <img
+              class="shared-moment-card__image"
+              [src]="post.image"
+              [alt]="post.title || 'Imagen de la publicación'"
+              (error)="onImageError($event)"
+            />
+            <h2 class="mdl-card__title-text" style="color: white;">{{ post.title }}</h2>
+          </div>
+          <div class="mdl-card__supporting-text" style="text-align: center;">
+            {{ post.location }}
+            @if (post.synced === false) {
+              <span> (Pendiente de sincronizar)</span>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>
+
+<div class="floating-button">
+  <button
+    type="button"
+    class="mdl-button mdl-js-button mdl-button--fab mdl-button--colored"
+    id="share-image-button"
+    (click)="openModal()"
+  >
+    <i class="material-icons">add</i>
+  </button>
+</div>
