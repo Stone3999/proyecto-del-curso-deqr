@@ -118,10 +118,15 @@ export class NotificationService {
         swReg = await navigator.serviceWorker.ready;
       }
 
-      const token = await getToken(messaging, {
-        vapidKey: FIREBASE_CONFIG.vapidKey,
+      const vapidKey = await this.resolveVapidKey();
+      const tokenOptions: { serviceWorkerRegistration?: ServiceWorkerRegistration; vapidKey?: string } = {
         serviceWorkerRegistration: swReg
-      });
+      };
+      if (vapidKey) {
+        tokenOptions.vapidKey = vapidKey;
+      }
+
+      const token = await getToken(messaging, tokenOptions);
 
       if (token) {
         localStorage.setItem('uteqgram_fcm_token', token);
@@ -186,6 +191,30 @@ export class NotificationService {
     } catch {
       void 0;
     }
+  }
+
+  private async resolveVapidKey(): Promise<string> {
+    if (FIREBASE_CONFIG.vapidKey) {
+      return FIREBASE_CONFIG.vapidKey;
+    }
+    if (typeof localStorage !== 'undefined') {
+      const stored = localStorage.getItem('uteqgram_vapid_key');
+      if (stored) {
+        return stored;
+      }
+    }
+    try {
+      const res = await fetch('/firebase-env.json', { cache: 'no-store' });
+      if (res.ok) {
+        const data = (await res.json()) as { vapidKey?: string };
+        if (data.vapidKey) {
+          return data.vapidKey;
+        }
+      }
+    } catch {
+      void 0;
+    }
+    return '';
   }
 
   private patchState(partial: Partial<NotificationState>): void {

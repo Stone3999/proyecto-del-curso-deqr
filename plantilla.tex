@@ -147,7 +147,10 @@ Los parámetros de conexión apuntan al proyecto \texttt{uteq-test-aefde}. Las o
     \texttt{authDomain} & \texttt{uteq-test-aefde.firebaseapp.com} \\
     \texttt{databaseURL} & \texttt{https://uteq-test-aefde-default-rtdb.firebaseio.com} \\
     \texttt{storageBucket} & \texttt{uteq-test-aefde.firebasestorage.app} \\
-    \texttt{apiKey}, \texttt{messagingSenderId}, \texttt{appId}, \texttt{vapidKey} & Parámetros del cliente Web SDK y par de claves Web Push (VAPID) de Cloud Messaging para generación de tokens FCM en \texttt{NotificationService}. \\
+    \texttt{messagingSenderId} & \texttt{912335287802} \\
+    \texttt{appId} & \texttt{1:912335287802:web:c82c5b003fc688b98da043} \\
+    \texttt{measurementId} & \texttt{G-CX6HCK87TX} \\
+    \texttt{apiKey} y \texttt{vapidKey} & Clave Web SDK configurada en \texttt{FIREBASE\_CONFIG}; la llave Web Push (\texttt{FIREBASE\_VAPID\_KEY}) se inyecta en tiempo de compilación mediante \texttt{scripts/inject-env.mjs} desde variables de entorno (\texttt{.env} / Vercel) sin exponerse en el repositorio. \\
     Reglas RTDB (pruebas) & Lectura y escritura abiertas (\texttt{.read: true}, \texttt{.write: true}) sobre el nodo \texttt{/post} y \texttt{/subscriptions}. \\
     \bottomrule
 \end{longtable}

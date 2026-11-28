@@ -5,6 +5,7 @@ node_modules/
 .env
 .env.*
 !.env.example
+public/firebase-env.json
 Practica_Firebase_UTEQGram.docx
 Thumbs.db
 .DS_Store
