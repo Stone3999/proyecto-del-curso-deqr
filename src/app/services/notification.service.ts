@@ -88,7 +88,7 @@ export class NotificationService {
         await reg.showNotification(title, payload);
         return;
       } catch {
-        // Fallback to Notification constructor below
+        void 0;
       }
     }
 
@@ -160,7 +160,7 @@ export class NotificationService {
         })
       });
     } catch {
-      // Ignore if offline
+      void 0;
     }
   }
 
@@ -184,7 +184,7 @@ export class NotificationService {
         })
       });
     } catch {
-      // Non-blocking
+      void 0;
     }
   }
 

@@ -94,14 +94,13 @@ export class PostsService {
     };
 
     await this.idb.savePostForSync(post);
-    const [allPosts, pendingPosts] = await Promise.all([
-      this.idb.readAll('posts'),
-      this.idb.readAll('sync-posts')
-    ]);
-    this.pendingCountSubject.next(pendingPosts.length);
-    this.postsSubject.next(this.mergeAndSort(allPosts, pendingPosts));
+    await this.refreshFromIdb();
 
-    return this.triggerSync();
+    const syncResult = await this.triggerSync();
+    if (navigator.onLine) {
+      this.scheduleSyncConfirmation(post.id);
+    }
+    return syncResult;
   }
 
   async triggerSync(): Promise<SyncResult> {
@@ -117,12 +116,11 @@ export class PostsService {
         };
         if (syncReg.sync) {
           await syncReg.sync.register('sync-new-posts');
-          // Also perform an immediate sync attempt so the user sees synced state without waiting
           const sentNow = await this.syncPendingPosts();
           return sentNow ? 'sent' : 'queued';
         }
       } catch {
-        // Fallback to direct HTTP sync
+        void 0;
       }
     }
 
@@ -133,7 +131,7 @@ export class PostsService {
   async syncPendingPosts(): Promise<boolean> {
     const pending = await this.idb.readAll('sync-posts');
     if (pending.length === 0) {
-      this.pendingCountSubject.next(0);
+      await this.refreshFromIdb();
       return true;
     }
 
@@ -163,8 +161,8 @@ export class PostsService {
         })
       );
 
+      await this.refreshFromIdb();
       const remaining = await this.idb.readAll('sync-posts');
-      this.pendingCountSubject.next(remaining.length);
       return remaining.length === 0;
     } catch (err) {
       console.warn('[PostsService] Sync deferred; posts remain in IndexedDB.', err);
@@ -177,6 +175,53 @@ export class PostsService {
     await this.idb.clearStore('sync-posts');
     this.pendingCountSubject.next(0);
     this.postsSubject.next([]);
+  }
+
+  private scheduleSyncConfirmation(postId: string, attempt = 0): void {
+    if (typeof window === 'undefined' || !navigator.onLine || attempt >= 10) {
+      return;
+    }
+
+    setTimeout(() => {
+      void this.verifyPostUploaded(postId, attempt);
+    }, 1000);
+  }
+
+  private async verifyPostUploaded(postId: string, attempt: number): Promise<void> {
+    if (!navigator.onLine) {
+      return;
+    }
+
+    try {
+      const firebaseKey = postId.replace(/[.#$\/\[\]]/g, '_');
+      const res = await fetch(`${FIREBASE_CONFIG.databaseURL}/post/${encodeURIComponent(firebaseKey)}.json`);
+
+      if (res.ok) {
+        const remotePost = (await res.json()) as Post | null;
+        if (remotePost && remotePost.id) {
+          await this.idb.deleteItem('sync-posts', postId);
+          await this.idb.writePost('posts', { ...remotePost, synced: true });
+          await this.refreshFromIdb();
+          return;
+        }
+      }
+
+      const syncedNow = await this.syncPendingPosts();
+      if (!syncedNow) {
+        this.scheduleSyncConfirmation(postId, attempt + 1);
+      }
+    } catch {
+      this.scheduleSyncConfirmation(postId, attempt + 1);
+    }
+  }
+
+  private async refreshFromIdb(): Promise<void> {
+    const [allPosts, pendingPosts] = await Promise.all([
+      this.idb.readAll('posts'),
+      this.idb.readAll('sync-posts')
+    ]);
+    this.pendingCountSubject.next(pendingPosts.length);
+    this.postsSubject.next(this.mergeAndSort(allPosts, pendingPosts));
   }
 
   private async tryUploadToFirebaseStorage(id: string, blob: Blob): Promise<string | null> {

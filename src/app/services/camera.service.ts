@@ -151,7 +151,7 @@ export class CameraService {
           }
         }
       } catch {
-        // Fallback to coordinates if reverse geocoding fails
+        void 0;
       }
     }
 
